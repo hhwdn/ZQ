@@ -42,6 +42,12 @@ package.json
 LICENSE       # MIT
 ```
 
+## 完整文档
+- [功能全说明](docs/FEATURES.md)：数据模型、流水线、安全边界
+- [部署到 Muse](docs/MUSE_DEPLOY.md)：把仓库给自己的 Muse 重建完整工作台的步骤与可复制指令
+- [自动化实现说明](docs/AUTOMATION.md)：自动采集/派单/生成等平台能力的实现规格与提示词模板
+- [config.example.json](config.example.json) / [.env.example](.env.example)：配置模板（真实账号密钥永不入库）
+
 ## License
 
 MIT，见 [LICENSE](LICENSE)。

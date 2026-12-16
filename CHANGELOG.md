@@ -14,3 +14,6 @@
 - 零依赖运行：直接打开 `index.html`，或 `npm start` 启动本地服务器。
 - 数据保存在浏览器 `localStorage`，支持 JSON 导入导出。
 - 开源标配：README、MIT LICENSE、CONTRIBUTING、CODE_OF_CONDUCT、SECURITY 与 Issue 模板。
+
+## 1.1.0 - 2026-12-17
+- 补完整功能说明、Muse 部署说明、自动化实现说明与配置模板
