@@ -2,6 +2,8 @@
 
 作者：hhwdn
 
+**新手先看：[一键部署](QUICKSTART.md) · [复制指令给 Muse](MUSE_PROMPT.md) · [新手教程](docs/TUTORIAL.md)**
+
 赏金/赚钱任务池、状态流水线、执行日志与到账记账。原则：只做不交钱的任务。
 
 ## 功能
