@@ -1,0 +1,9 @@
+{
+  "name": "zhuan-qian",
+  "version": "1.0.0",
+  "description": "赏金/赚钱任务采集池、状态流水线、执行日志与到账记账。只做不交钱的任务。",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

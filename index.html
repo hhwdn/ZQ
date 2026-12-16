@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>自动赚钱工作台</title><style>:root{--bg:#0b1020;--card:#151b33;--line:#26305a;--txt:#eef1ff;--mut:#9aa6d6;--acc:#f5c542;--acc2:#6ea8ff;--ok:#3ddc97;--bad:#ff6b81}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#24306b,transparent),var(--bg);color:var(--txt)}
+header{padding:22px 18px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:26px}.sub{color:var(--mut);margin-top:6px;font-size:14px}
+main{max-width:1100px;margin:auto;padding:14px 18px 40px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,textarea{background:#0e1430;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font-size:14px}
+input[type=search]{flex:1;min-width:180px}button{background:#1d2750;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px}
+button:hover{border-color:var(--acc2)}button.gold{background:linear-gradient(135deg,#ffd76a,#f5a623);color:#231a00;font-weight:700;border:none}
+button.on{background:var(--acc2);color:#06122e;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,#182142,#121836);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 8px;font-size:17px}.meta{color:var(--mut);font-size:13px;line-height:1.7}.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:#22306b;font-size:12px;margin:2px 4px 2px 0}
+.tag.hot{background:#5a3a00;color:#ffd76a}.tag.risk{background:#5a1626;color:#ffb3c0}.tag.ok{background:#0d3d2c;color:#8ff0c8}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1;padding:8px 6px;font-size:13px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px}.stat b{font-size:22px;display:block}.stat span{color:var(--mut);font-size:12px}
+dialog{background:#141b3d;color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(560px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}dialog input,dialog select,dialog textarea{width:100%}
+pre{background:#0a0f26;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px;white-space:pre-wrap}
+a{color:var(--acc2)}.empty{color:var(--mut);text-align:center;padding:50px 0}footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.step .n{width:30px;height:30px;border-radius:50%;background:#22306b;display:grid;place-items:center;font-weight:700;flex:none}
+.step.done .n{background:var(--ok);color:#04240f}.step .grow{flex:1}</style></head>
+<body><header><h1>自动赚钱工作台</h1><div class="sub">赏金/赚钱任务采集池、状态流水线、执行日志与到账记账。只做不交钱的任务。</div></header><main>
+<div class="stats" id="stats"></div>
+<div class="bar" id="tabs"></div>
+<div class="bar"><input type="search" id="q" placeholder="搜索任务、平台…">
+<button class="gold" id="add">＋ 添加任务</button><button id="exp">导出</button><button id="imp">导入</button></div>
+<div class="grid" id="list"></div><div class="empty" id="empty" hidden>暂无任务。</div>
+<h3 style="margin-top:28px">执行日志</h3>
+<div class="bar"><input id="logText" placeholder="记一条日志…" style="flex:1"><button id="logAdd">记日志</button></div>
+<div id="logs"></div>
+<dialog id="dlg"><form method="dialog" id="form"><h3>添加任务</h3>
+<label>任务标题</label><input name="title" required>
+<label>平台</label><input name="platform">
+<label>奖金（美元）</label><input name="reward" type="number" step="0.01" value="0">
+<label>截止日期</label><input name="deadline" type="date">
+<label>任务链接</label><input name="url" type="url" placeholder="https://">
+<label>备注（要求/门槛/下一步）</label><textarea name="note" rows="3"></textarea>
+<div class="row"><button value="cancel" formnovalidate>取消</button><button class="gold">保存</button></div>
+</form></dialog></main>
+<footer>开源版 · 数据只存浏览器 localStorage · MIT License</footer>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function store(key,seed){try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))return v;}catch(e){}return seed;}
+function save(key,v){localStorage.setItem(key,JSON.stringify(v));}
+function exportJSON(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();}
+function importJSON(cb){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{i.files[0].text().then(t=>cb(JSON.parse(t)));};i.click();}
+
+const KEY='bounties-v1',LKEY='bounty-logs-v1';let tab='全部';
+let items=store(KEY,[{id:1,title:'示例：写一篇产品测评',platform:'示例平台',reward:50,deadline:'',url:'',note:'提交前先核实事实数据，不交任何费用。',status:'待做'}]);
+let logs=store(LKEY,[]);
+const TABS=['全部','待做','进行中','已提交','已到账','等确认'];
+function render(){
+ $('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}${t==='全部'?'':' '+items.filter(i=>i.status===t).length}</button>`).join('');
+ $$('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
+ const earned=items.filter(i=>i.status==='已到账').reduce((s,i)=>s+(+i.reward||0),0);
+ const pool=items.filter(i=>['待做','进行中'].includes(i.status)).reduce((s,i)=>s+(+i.reward||0),0);
+ $('#stats').innerHTML=[['待做',items.filter(i=>i.status==='待做').length],['已提交',items.filter(i=>i.status==='已提交').length],['奖池在途 $',pool.toFixed(0)],['已到账 $',earned.toFixed(2)]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ const q=$('#q').value.trim();
+ const list=items.filter(i=>(tab==='全部'||i.status===tab)&&(!q||JSON.stringify(i).includes(q))).sort((a,b)=>b.reward-a.reward);
+ $('#empty').hidden=list.length>0;
+ $('#list').innerHTML=list.map(i=>`<article class="card"><h3>${esc(i.title)}</h3>
+  <span class="tag hot">$${(+i.reward||0).toFixed(2)}</span><span class="tag">${esc(i.platform||'未填平台')}</span><span class="tag ${i.status==='已到账'?'ok':''}">${esc(i.status)}</span>
+  <div class="meta">${i.deadline?'截止：'+esc(i.deadline)+'<br>':''}${esc(i.note||'')}</div>
+  <div class="row">${i.url?`<button onclick="window.open('${esc(i.url)}','_blank')">打开任务</button>`:''}
+  <button onclick="cycle(${i.id})">推进状态</button><button onclick="del(${i.id})">删除</button></div></article>`).join('');
+ $('#logs').innerHTML=logs.slice(0,30).map(l=>`<div class="meta" style="padding:6px 2px;border-bottom:1px solid var(--line)">${esc(l.time)} · ${esc(l.text)}</div>`).join('')||'<div class="meta">暂无日志</div>';
+ save(KEY,items);save(LKEY,logs);
+}
+window.cycle=id=>{const order=['待做','进行中','等确认','已提交','已到账'];const i=items.find(x=>x.id===id);i.status=order[(order.indexOf(i.status)+1)%order.length];logs.unshift({time:new Date().toLocaleString(),text:`「${i.title}」→ ${i.status}`});render();};
+window.del=id=>{if(confirm('删除这条？')){items=items.filter(x=>x.id!==id);render();}};
+$('#add').onclick=()=>{$('#form').reset();$('#dlg').showModal();};
+$('#form').onsubmit=e=>{const f=e.target;items.unshift({id:Date.now(),status:'待做',title:f.title.value,platform:f.platform.value,reward:+f.reward.value||0,deadline:f.deadline.value,url:f.url.value,note:f.note.value});render();};
+$('#logAdd').onclick=()=>{const t=$('#logText').value.trim();if(t){logs.unshift({time:new Date().toLocaleString(),text:t});$('#logText').value='';render();}};
+$('#q').oninput=render;$('#exp').onclick=()=>exportJSON('bounties.json',{items,logs});
+$('#imp').onclick=()=>importJSON(d=>{if(d.items){items=d.items;logs=d.logs||[];render();}});
+render();</script></body></html>
