@@ -20,3 +20,8 @@
 
 ## 1.2.0 - 2026-12-17
 - 一键部署说明、Muse 完整重建指令（复制粘贴）、新手教程
+
+## 1.3.0 - 2026-12-17
+
+- README 头部写全所有部署方式：Muse、本地、GitHub Pages、Vercel、Netlify、Cloudflare Pages、Docker、Compose、VPS、云平台、对象存储。
+- 新增 Dockerfile、docker-compose.yml、vercel.json、netlify.toml、docs/DEPLOY.md。
